@@ -67,6 +67,28 @@ new Joint(a = 0.3 [m], lower = -3.0, upper = 3.0,
           link = new Link(mass = 1.0 [kg], radius = 0.03 [m]))
 ```
 
+### KinematicObservations
+
+A `KinematicAgreement` is a requirement on an arm of a cell: the tool
+centre point a model predicts and the one observed, in a simulator or on
+a robot, agree within tolerances. `task` says what is compared:
+`position` the points, `positionToolAxis` also the tool z axes with their
+direction, `full` also the whole orientation. A tool records one sample
+per configuration (`distance`, `axisAngle`, `rotationAngle`) and judges it
+on the require constraints `samePoint`, `sameDirection` and
+`sameOrientation`. The assume constraint `positiveTolerances` asks for
+positive tolerances:
+
+```sysml
+private import KinematicObservations::*;
+requirement tcpAgrees : KinematicAgreement {
+    subject :>> arm = robot;
+    attribute :>> task = TaskSpace::positionToolAxis;
+    attribute :>> positionTolerance = 1 [mm];
+    attribute :>> angleTolerance = 1 [degree];
+}
+```
+
 ## Editor setup
 
 Point Syside at a library file in `syside.toml` with a `./`-prefixed relative

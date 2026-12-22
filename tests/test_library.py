@@ -33,6 +33,7 @@ def test_library_files_returns_every_library() -> None:
     paths = library_files()
     assert [Path(p).name for p in paths] == [
         "FixedWidthScalarValues.kerml",
+        "KinematicObservations.sysml",
         "SerialKinematics.sysml",
         "SpatialQuantities.sysml",
     ]
@@ -179,5 +180,6 @@ def test_wheel_ships_the_kerml(tmp_path: Path) -> None:
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
     assert "sysmlc_library/FixedWidthScalarValues.kerml" in names
+    assert "sysmlc_library/KinematicObservations.sysml" in names
     assert "sysmlc_library/SerialKinematics.sysml" in names
     assert "sysmlc_library/SpatialQuantities.sysml" in names
