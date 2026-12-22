@@ -29,7 +29,10 @@ Positions, directions, orientations and placements of rigid bodies, in
 metres and radians: `Vector3`, `Direction`, `Quaternion` (w, x, y, z),
 `AngleRange` and `Placement`. A placement translates by (x, y, z), then
 rotates by Rz(yaw) Ry(pitch) Rx(roll), as URDF does. It also defines the
-rotational stiffness (N·m/rad) and damping (N·m·s/rad) that ISQ lacks.
+rotational stiffness (N·m/rad) and damping (N·m·s/rad), and the
+translational stiffness (N/m) and damping (N·s/m), that ISQ lacks. A
+`Frame` is a placement relative to its optional `parent` frame, so a
+target can be given on a table or a fixture.
 
 ### SerialKinematics
 
@@ -67,6 +70,17 @@ new Joint(a = 0.3 [m], lower = -3.0, upper = 3.0,
           link = new Link(mass = 1.0 [kg], radius = 0.03 [m]))
 ```
 
+A revolute joint may carry a `PositionDrive`, a position servo with its
+stiffness and damping. A joint without one is passive. An arm may carry a
+`Gripper`: two fingers on the tool that slide along its x axis, with
+their opening, length, mass, stiffness and damping:
+
+```sysml
+new Joint(a = 0.3 [m], lower = -3.0, upper = 3.0,
+          drive = new PositionDrive(stiffness = 50 [N*m/rad],
+                                    damping = 5 [N*m*s/rad]))
+```
+
 ### KinematicObservations
 
 A `KinematicAgreement` is a requirement on an arm of a cell: the tool
@@ -86,6 +100,41 @@ requirement tcpAgrees : KinematicAgreement {
     attribute :>> task = TaskSpace::positionToolAxis;
     attribute :>> positionTolerance = 1 [mm];
     attribute :>> angleTolerance = 1 [degree];
+}
+```
+
+A `TcpClearance` asks that the tool centre points of two arms stay at
+least `minimumDistance` apart. Its verdict belongs to both arms:
+
+```sysml
+requirement apart : TcpClearance {
+    subject :>> one = cell.left;
+    ref part :>> other = cell.right;
+    attribute :>> minimumDistance = 0.2 [m];
+}
+```
+
+### MotionPrograms
+
+A `MotionProgram` is an action def whose steps are moves of the arms of
+one cell, ordered by successions. `MoveJoints` interpolates to joint
+values, `MoveTo` reaches a placement, given in the world or relative to a
+`Frame`, and `Grip` opens or closes a gripper. Every move takes a
+`duration`:
+
+```sysml
+private import MotionPrograms::*;
+action def pick :> MotionProgram {
+    action home : MoveJoints {
+        ref part :>> arm = cell.left;
+        attribute :>> q = (0.0, 0.0);
+        attribute :>> duration = 1 [s];
+    }
+    then action reach : MoveTo {
+        ref part :>> arm = cell.left;
+        attribute :>> target = new Placement(x = 0.3 [m], y = 0.2 [m]);
+        attribute :>> duration = 2 [s];
+    }
 }
 ```
 

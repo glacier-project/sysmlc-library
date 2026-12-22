@@ -42,6 +42,30 @@ library package SpatialQuantities {
         attribute :>> mRef : RotationalDampingUnit[1];
     }
 
+    // Translational stiffness and damping, of a spring along a line
+
+    attribute def TranslationalStiffnessUnit :> DerivedUnit {
+        private attribute massPF : QuantityPowerFactor[1] { :>> quantity = isq.M; :>> exponent = 1; }
+        private attribute durationPF : QuantityPowerFactor[1] { :>> quantity = isq.T; :>> exponent = -2; }
+        attribute :>> quantityDimension { :>> quantityPowerFactors = (massPF, durationPF); }
+    }
+
+    attribute def TranslationalStiffnessValue :> ScalarQuantityValue {
+        attribute :>> num : Real;
+        attribute :>> mRef : TranslationalStiffnessUnit[1];
+    }
+
+    attribute def TranslationalDampingUnit :> DerivedUnit {
+        private attribute massPF : QuantityPowerFactor[1] { :>> quantity = isq.M; :>> exponent = 1; }
+        private attribute durationPF : QuantityPowerFactor[1] { :>> quantity = isq.T; :>> exponent = -1; }
+        attribute :>> quantityDimension { :>> quantityPowerFactors = (massPF, durationPF); }
+    }
+
+    attribute def TranslationalDampingValue :> ScalarQuantityValue {
+        attribute :>> num : Real;
+        attribute :>> mRef : TranslationalDampingUnit[1];
+    }
+
     // Spatial values
 
     attribute def Vector3 {
@@ -81,5 +105,12 @@ library package SpatialQuantities {
         attribute roll : AngularMeasureValue default 0.0 [rad];
         attribute pitch : AngularMeasureValue default 0.0 [rad];
         attribute yaw : AngularMeasureValue default 0.0 [rad];
+    }
+
+    part def Frame {
+        doc /* A named frame of a cell: its placement in its parent frame, or in the world
+             * frame when it has no parent. Frames compose along their parents. */
+        ref part parent : Frame[0..1];
+        attribute placement : Placement;
     }
 }

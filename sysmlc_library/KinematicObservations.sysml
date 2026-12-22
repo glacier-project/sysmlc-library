@@ -44,4 +44,17 @@ library package KinematicObservations {
             (rotationAngle >= 0.0 [rad] and rotationAngle <= angleTolerance)
         }
     }
+
+    requirement def TcpClearance {
+        doc /* Two arms of a cell keep their tool centre points apart. A tool records, per
+             * sample of the whole cell, the distance between the two observed points. */
+        subject one : SerialArm;
+        ref part other : SerialArm;
+        attribute minimumDistance : LengthValue;
+        // One sample, as a tool measures it.
+        attribute distance : LengthValue;
+
+        assume constraint positiveDistance { minimumDistance > 0.0 [m] }
+        require constraint apart { distance >= minimumDistance }
+    }
 }

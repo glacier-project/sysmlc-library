@@ -13,6 +13,7 @@ library package SerialKinematics {
     private import ISQ::*;
     private import SI::*;
     public import SpatialQuantities::Placement;
+    private import SpatialQuantities::*;
 
     enum def JointKind {
         doc /* What the joint variable moves. */
@@ -43,6 +44,27 @@ library package SerialKinematics {
         attribute lower : Real;
         attribute upper : Real;
         attribute link : Link[0..1];
+        attribute drive : PositionDrive[0..1];
+    }
+
+    attribute def PositionDrive {
+        doc /* A position servo on a revolute joint, for a tool that simulates the arm:
+             * torque = stiffness (setpoint - q) - damping dq/dt. A joint without a drive is
+             * passive: nothing moves it but the physics. */
+        attribute stiffness : RotationalStiffnessValue;
+        attribute damping : RotationalDampingValue;
+    }
+
+    attribute def Gripper {
+        doc /* Two fingers on the tool, sliding symmetrically along its x axis towards the
+             * tool centre point. opening is their distance when open, zero when closed. Each
+             * finger is a box of fingerLength along the tool z axis, a tenth of that across,
+             * of fingerMass. Each finger has a position servo, one command drives both. */
+        attribute opening : LengthValue;
+        attribute fingerLength : LengthValue;
+        attribute fingerMass : MassValue;
+        attribute stiffness : TranslationalStiffnessValue;
+        attribute damping : TranslationalDampingValue;
     }
 
     attribute def Link {
@@ -59,6 +81,7 @@ library package SerialKinematics {
         doc /* A serial arm: its joints, base to flange, in declaration order. */
         attribute convention : DHConvention default DHConvention::distal;
         attribute joints : Joint[1..*] ordered;
+        attribute gripper : Gripper[0..1];
     }
 
     abstract calc def ArmKinematics {
