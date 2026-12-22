@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 _PACKAGE_DIR = Path(__file__).resolve().parent
 _LIBRARY_SUFFIXES = (".kerml", ".sysml")

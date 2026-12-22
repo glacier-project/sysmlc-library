@@ -23,6 +23,50 @@ its range as an invariant, which subsetting attributes inherit.
 
 Widths go on attributes, not on a quantity's `num` (sysmlc ignores it there).
 
+### SpatialQuantities
+
+Positions, directions, orientations and placements of rigid bodies, in
+metres and radians: `Vector3`, `Direction`, `Quaternion` (w, x, y, z),
+`AngleRange` and `Placement`. A placement translates by (x, y, z), then
+rotates by Rz(yaw) Ry(pitch) Rx(roll), as URDF does. It also defines the
+rotational stiffness (N·m/rad) and damping (N·m·s/rad) that ISQ lacks.
+
+### SerialKinematics
+
+Serial arms by Denavit-Hartenberg parameters. A `SerialArm` lists its
+joints, base to flange, each one row of the DH table. A calc def that
+specializes `ForwardKinematics` or `InverseKinematics` binds an arm, its
+mounting and its tool:
+
+```sysml
+private import SerialKinematics::*;
+private import SI::*;
+part def TwoLink :> SerialArm {
+    attribute :>> joints = (
+        new Joint(a = 0.3 [m], lower = -3.0, upper = 3.0),
+        new Joint(a = 0.2 [m], lower = -3.0, upper = 3.0)
+    );
+}
+part robot : TwoLink;
+calc def Fk :> ForwardKinematics { ref part :>> arm = robot; }
+```
+
+`ForwardKinematics` takes the joint values `q` and returns the tool
+centre point as a `Placement`. `InverseKinematics` takes a `target`
+placement and the current joint values `seed`, and returns the joint
+values nearest to `seed`. Its `task` says which components of the target
+count.
+
+A joint may carry the `Link` it moves: a mass and a radius. A tool that
+builds a physical model draws it as a capsule of uniform density from the
+joint to the next one, so the DH lengths shape both the kinematics and the
+bodies:
+
+```sysml
+new Joint(a = 0.3 [m], lower = -3.0, upper = 3.0,
+          link = new Link(mass = 1.0 [kg], radius = 0.03 [m]))
+```
+
 ## Editor setup
 
 Point Syside at a library file in `syside.toml` with a `./`-prefixed relative

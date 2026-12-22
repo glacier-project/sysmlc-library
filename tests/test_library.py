@@ -29,9 +29,13 @@ needs_license = pytest.mark.skipif(
 )
 
 
-def test_library_files_returns_the_kerml_file() -> None:
+def test_library_files_returns_every_library() -> None:
     paths = library_files()
-    assert [Path(p).name for p in paths] == ["FixedWidthScalarValues.kerml"]
+    assert [Path(p).name for p in paths] == [
+        "FixedWidthScalarValues.kerml",
+        "SerialKinematics.sysml",
+        "SpatialQuantities.sysml",
+    ]
     assert all(Path(p).is_absolute() and Path(p).is_file() for p in paths)
 
 
@@ -134,7 +138,8 @@ def _read_ranges(model: object) -> dict[str, tuple[int, int] | None]:
         with document.lock() as root:
             (package,) = root.root_node.owned_members.collect()
             assert isinstance(package, syside.Package)
-            assert package.name == "FixedWidthScalarValues"
+            if package.name != "FixedWidthScalarValues":
+                continue
             for feature in package.owned_members.collect():
                 if not isinstance(feature, syside.Feature):
                     continue
@@ -174,3 +179,5 @@ def test_wheel_ships_the_kerml(tmp_path: Path) -> None:
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
     assert "sysmlc_library/FixedWidthScalarValues.kerml" in names
+    assert "sysmlc_library/SerialKinematics.sysml" in names
+    assert "sysmlc_library/SpatialQuantities.sysml" in names
