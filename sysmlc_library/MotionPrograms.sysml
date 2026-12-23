@@ -22,7 +22,7 @@ library package MotionPrograms {
     }
 
     abstract action def Move {
-        ref part arm : SerialArm;
+        ref part arm : Arm;
         attribute duration : DurationValue;
     }
 

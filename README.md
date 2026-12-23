@@ -36,7 +36,11 @@ target can be given on a table or a fixture.
 
 ### SerialKinematics
 
-Serial arms by Denavit-Hartenberg parameters. A `SerialArm` lists its
+An `Arm` is what a cell places and moves. Every def that names an arm
+(`ForwardKinematics`, the requirements, the moves) takes an `Arm`. A tool
+may define arms of its own, such as an imported simulation model.
+
+Serial arms by Denavit-Hartenberg parameters. A `SerialArm` is an `Arm` and lists its
 joints, base to flange, each one row of the DH table. A calc def that
 specializes `ForwardKinematics` or `InverseKinematics` binds an arm, its
 mounting and its tool:

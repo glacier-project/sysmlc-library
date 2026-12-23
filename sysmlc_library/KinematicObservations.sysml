@@ -19,7 +19,7 @@ library package KinematicObservations {
     requirement def KinematicAgreement {
         doc /* position compares the points, positionToolAxis also the tool z axes with
              * their direction, full also the whole orientation. */
-        subject arm : SerialArm;
+        subject arm : Arm;
         attribute task : TaskSpace default TaskSpace::full;
         attribute positionTolerance : LengthValue;
         attribute angleTolerance : AngularMeasureValue;
@@ -48,8 +48,8 @@ library package KinematicObservations {
     requirement def TcpClearance {
         doc /* Two arms of a cell keep their tool centre points apart. A tool records, per
              * sample of the whole cell, the distance between the two observed points. */
-        subject one : SerialArm;
-        ref part other : SerialArm;
+        subject one : Arm;
+        ref part other : Arm;
         attribute minimumDistance : LengthValue;
         // One sample, as a tool measures it.
         attribute distance : LengthValue;

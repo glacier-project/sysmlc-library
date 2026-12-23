@@ -77,7 +77,12 @@ library package SerialKinematics {
         attribute radius : LengthValue;
     }
 
-    part def SerialArm {
+    abstract part def Arm {
+        doc /* An arm a cell places and moves. A SerialArm gives its kinematics as a DH table.
+             * A tool may give it otherwise, such as from an imported simulation model. */
+    }
+
+    part def SerialArm :> Arm {
         doc /* A serial arm: its joints, base to flange, in declaration order. */
         attribute convention : DHConvention default DHConvention::distal;
         attribute joints : Joint[1..*] ordered;
@@ -87,7 +92,7 @@ library package SerialKinematics {
     abstract calc def ArmKinematics {
         doc /* The arm, its base in the world frame (mounting) and its tool centre point in
              * the flange frame (tool). */
-        ref part arm : SerialArm;
+        ref part arm : Arm;
         attribute mounting : Placement;
         attribute tool : Placement;
     }
